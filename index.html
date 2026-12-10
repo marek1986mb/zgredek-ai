@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zgredek AI">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Zgredek AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111b2d;--panel2:#17243a;--blue:#48baff;--muted:#9aabc2;--white:#f4f7fb;--line:#263750}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#183452 0%,#0a1322 42%,var(--bg) 78%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:850;letter-spacing:2px;font-size:20px}.tag{font-size:11px;color:#8fd7ff;border:1px solid #28577b;border-radius:20px;padding:6px 10px}
+.hero{text-align:center;padding:12px 0 18px}.bot{width:156px;height:156px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#294d6c,#101c30 65%,#080e19);border:1px solid #34516e;box-shadow:0 0 55px #1688c544,inset 0 0 25px #61caff22;position:relative}
+.bot:before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px solid #6ccfff33}.face{font-size:72px;filter:drop-shadow(0 5px 10px #0008)}.eyes{position:absolute;top:56px;display:flex;gap:26px}.eye{width:13px;height:8px;border-radius:100%;background:#74d7ff;box-shadow:0 0 12px #42caff}
+.status{font-size:13px;color:var(--blue);font-weight:700;letter-spacing:.5px}.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+.card{background:linear-gradient(145deg,#142238ee,#0e1828ee);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}
+.chat{height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.4;white-space:pre-wrap}.botmsg{align-self:flex-start;background:#1a2a40;border:1px solid #2a4260}.usermsg{align-self:flex-end;background:#123d5b;border:1px solid #24638a}
+.controls{display:flex;gap:9px;margin-top:12px}.input{flex:1;min-width:0;background:#081321;border:1px solid #31445d;border-radius:14px;color:white;padding:13px;font-size:16px;outline:none}.send,.mic{border:0;border-radius:14px;background:linear-gradient(135deg,#29a9ef,#1765b2);color:white;font-weight:800;padding:0 17px;font-size:15px}.mic{width:100%;padding:15px;margin-top:12px;font-size:16px}.mic.listening{background:linear-gradient(135deg,#ef8c45,#b93838);box-shadow:0 0 22px #ed684755}
+.row{display:flex;gap:9px}.smallbtn{flex:1;background:#17263b;color:#dcecff;border:1px solid #2a405d;border-radius:12px;padding:11px;font-size:13px}
+h3{margin:0 0 10px;font-size:15px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.note{font-size:13px;color:#dce8f6;padding:8px 0;border-bottom:1px solid #24354b}.note:last-child{border:0}
+footer{text-align:center;color:#71849d;font-size:11px;padding:14px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">ZGREDEK <span style="color:#56c5ff">AI</span></div><div class="tag">WERSJA 0.1 · PROTOTYP</div></header>
+<section class="hero">
+<div class="bot"><div class="face">🤖</div><div class="eyes"><i class="eye"></i><i class="eye"></i></div></div>
+<div class="status" id="status">GOTOWY DO MARUDZENIA</div>
+<div class="subtitle">Powiedz coś albo napisz. Tylko bez zbędnych ceregieli.</div>
+</section>
+<section class="card">
+<div class="chat" id="chat" aria-live="polite">
+<div class="msg botmsg">No, jestem. Zgredek we własnej, nieco niezadowolonej osobie. Czego potrzebujesz? I postaraj się, żebym nie musiał zgadywać. 😏</div>
+</div>
+<div class="controls"><input id="entry" class="input" placeholder="Napisz do Zgredka…" autocomplete="off"><button class="send" id="send">Wyślij</button></div>
+<button class="mic" id="mic">🎙️ Naciśnij i mów</button>
+</section>
+<section class="card">
+<h3>🧠 Notatki Zgredka</h3>
+<div id="notes"><div class="muted">Na razie pusto. Powiedz: „Zgredek, zapamiętaj…”</div></div>
+<div class="row" style="margin-top:10px"><button class="smallbtn" id="clear">Wyczyść notatki</button><button class="smallbtn" id="voiceTest">Przetestuj głos</button></div>
+</section>
+<section class="card">
+<h3>ℹ️ Ważne, bez ściemy</h3>
+<div class="muted">To pierwsza wersja demonstracyjna. Rozmowa działa lokalnie według przygotowanych reguł, a nie przez pełny model AI. Głos zależy od możliwości i ustawień iPhone’a. Pełną inteligencję, synchronizację pamięci i prawdziwe „Hey Zgredek” dodamy po podłączeniu bezpiecznego serwera AI.</div>
+</section>
+<footer>Zgredek AI · Twój osobisty maruda</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'), statusEl=$('status'), entry=$('entry'), mic=$('mic');
+let recognition=null, listening=false;
+const jokes=["No proszę, jednak potrafisz wydawać polecenia. Jestem pod wrażeniem. Prawie.","Dobra, działamy. Ktoś tu musi myśleć, skoro Ty masz dziś wolne. 😏","Zrobione… a przynajmniej brzmi, jakbym wiedział, co robię.","Oczywiście. Bo przecież nie mogłeś tego zrobić sam. Żartuję. Chyba."];
+function add(text,who){const d=document.createElement('div');d.className='msg '+(who==='you'?'usermsg':'botmsg');d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';u.rate=.91;u.pitch=.82;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('pl'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function notes(){const arr=JSON.parse(localStorage.getItem('zg_notes')||'[]');$('notes').innerHTML='';if(!arr.length){$('notes').innerHTML='<div class="muted">Na razie pusto. Powiedz: „Zgredek, zapamiętaj…”</div>';return}arr.forEach((n,i)=>{const d=document.createElement('div');d.className='note';d.textContent=(i+1)+'. '+n;$('notes').appendChild(d)})}
+function reply(q){let a='';const s=q.toLowerCase();
+if(/zapamiętaj|zapisz|zanotuj/.test(s)){let n=q.replace(/.*?(zapamiętaj|zapisz|zanotuj)/i,'').replace(/^[, :]+/,'').trim();if(!n)n='Nowa notatka';const arr=JSON.parse(localStorage.getItem('zg_notes')||'[]');arr.push(n);localStorage.setItem('zg_notes',JSON.stringify(arr));notes();a='Dobra, zapisałem: „'+n+'”. Moja pamięć działa lepiej niż Twoja, jak widać.'}
+else if(/co pamiętasz|moje notatki|co zapisałeś/.test(s)){const arr=JSON.parse(localStorage.getItem('zg_notes')||'[]');a=arr.length?'Mam zapisane: '+arr.join('; '):'Nic nie zapisałem. Pamięć mam, ale nie jestem jasnowidzem.'}
+else if(/godzina|która jest/.test(s)){a='Na Twoim iPhonie jest teraz '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Proszę, zegarek też umiem zastąpić.'}
+else if(/dzień|data|dzisiaj/.test(s)){a='Dzisiaj jest '+new Date().toLocaleDateString('pl-PL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'. Nie ma za co.'}
+else if(/cześć|hej|witaj|siema/.test(s)){a='No hej, hej. Już myślałem, że dziś będzie spokojnie. Co kombinujesz?'}
+else if(/dziękuję|dzięki/.test(s)){a='Nie ma za co. Pochwała też by nie zaszkodziła, ale nie będę się narzucał.'}
+else if(/pomoc|co potrafisz/.test(s)){a='Na razie umiem pogadać, zapisać notatkę i sprawdzić datę oraz godzinę. W kolejnej wersji dostanę prawdziwy mózg AI. Wreszcie będę miał z kim pracować.'}
+else{a=jokes[Math.floor(Math.random()*jokes.length)]+' Na razie jestem prototypem, więc do odpowiedzi na trudniejsze pytania potrzebuję podłączenia modelu AI.'}
+return a}
+function send(){const q=entry.value.trim();if(!q)return;entry.value='';add(q,'you');const a=reply(q);setTimeout(()=>{add(a,'bot');speak(a)},250)}
+$('send').onclick=send;entry.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('clear').onclick=()=>{localStorage.removeItem('zg_notes');notes();add('Wyczyszczone. Mam nadzieję, że nie każesz mi tego wszystkiego zapisywać od nowa.','bot')};
+$('voiceTest').onclick=()=>speak('Test głosu. Halo, halo. Zgredek melduje się, choć wolałby jeszcze pięć minut poleżeć.');
+function stopListen(){if(recognition){try{recognition.stop()}catch(e){}}}
+function startListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Ten Safari nie udostępnia rozpoznawania mowy w tej konfiguracji. Możesz pisać albo użyć dyktowania z klawiatury iPhone’a. Tak, wiem. Też liczyłem na więcej.','bot');speak('Nie mam dostępu do rozpoznawania mowy. Użyj dyktowania z klawiatury.');return}
+if(listening){stopListen();return}
+recognition=new SR();recognition.lang='pl-PL';recognition.interimResults=false;recognition.maxAlternatives=1;
+recognition.onstart=()=>{listening=true;mic.classList.add('listening');mic.textContent='🔴 Słucham… naciśnij, aby zakończyć';statusEl.textContent='SŁUCHAM. MÓW, PÓKI MAM CIERPLIWOŚĆ.'};
+recognition.onresult=e=>{entry.value=e.results[0][0].transcript;send()};
+recognition.onerror=e=>{add('Coś przerwało nasłuch ('+e.error+'). Spróbuj jeszcze raz.','bot')};
+recognition.onend=()=>{listening=false;mic.classList.remove('listening');mic.textContent='🎙️ Naciśnij i mów';statusEl.textContent='GOTOWY DO MARUDZENIA'};
+try{recognition.start()}catch(e){add('Nie mogę teraz uruchomić mikrofonu. Sprawdź uprawnienia Safari.','bot')}
+}
+mic.onclick=startListen;
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+notes();
+</script>
+</body></html>
